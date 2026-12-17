@@ -83,6 +83,11 @@ class FixMemoryTests(unittest.TestCase):
             mock_ai_cfg.return_value = fake_settings
             mock_api_cfg.return_value = fake_settings
 
+            home = self.client.get("/")
+            self.assertEqual(home.status_code, 200)
+            self.assertIn("FIXMEMORY", home.text)
+            self.assertIn("Run instant field diagnosis", home.text)
+
             health = self.client.get("/health")
             self.assertEqual(health.status_code, 200)
             self.assertEqual(health.json()["status"], "ok")

@@ -3,13 +3,17 @@
 from __future__ import annotations
 
 import os
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = BASE_DIR / "data"
+if os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"):
+    DATA_DIR = Path(tempfile.gettempdir()) / "fixmemory_data"
+else:
+    DATA_DIR = BASE_DIR / "data"
 LOCAL_STORE_PATH = DATA_DIR / "repairs.json"
 
 load_dotenv(dotenv_path=BASE_DIR / ".env", override=False)

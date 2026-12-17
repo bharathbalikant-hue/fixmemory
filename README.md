@@ -68,3 +68,9 @@ Terminal 2 (Streamlit):
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
+
+## Deploying to Vercel (FastAPI + Web UI)
+- `pyproject.toml` sets `[tool.vercel] entrypoint = "app.api:app"`.
+- `requirements.txt` contains the lightweight FastAPI/Hindsight/Groq runtime dependencies for Vercel serverless. (For the optional local Streamlit UI, install `requirements-dashboard.txt`.)
+- In Vercel Project Settings → Environment Variables, add `GROQ_API_KEY`, `GROQ_MODEL` (`openai/gpt-oss-120b`), `HINDSIGHT_URL`, and `HINDSIGHT_API_KEY`.
+

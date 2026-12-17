@@ -7,11 +7,13 @@ from typing import Any
 
 from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
 
 from app.ai_service import AIService
 from app.config import get_settings
 from app.local_store import LocalRepairStore
 from app.memory_service import MemoryService
+from app.web_ui import LANDING_HTML
 from app.models import (
     ConfigStatusResponse,
     DiagnosisRequest,
@@ -31,9 +33,13 @@ ai_service = AIService()
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     """Ensure sample data is available on first launch if no local store exists yet."""
+    _ensure_seeded()
+    yield
+
+
+def _ensure_seeded() -> None:
     if not store.file_path.exists():
         store.seed_samples(only_if_empty=True)
-    yield
 
 
 app = FastAPI(
@@ -52,9 +58,17 @@ app.add_middleware(
 )
 
 
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
+async def web_home() -> HTMLResponse:
+    """Serve the responsive FixMemory landing page & web application."""
+    _ensure_seeded()
+    return HTMLResponse(content=LANDING_HTML)
+
+
 @app.get("/health")
 async def health() -> dict[str, Any]:
     """Liveness and store summary endpoint."""
+    _ensure_seeded()
     settings = get_settings()
     stats = store.stats()
     return {
@@ -98,6 +112,7 @@ async def list_repairs(
     search: str | None = Query(default=None),
 ) -> list[RepairRecordOut]:
     """List repair records from the local index with optional filters."""
+    _ensure_seeded()
     return store.list_records(site=site, brand=brand, severity=severity, search=search)
 
 
@@ -154,6 +169,7 @@ async def diagnose(
     x_groq_api_key: str | None = Header(default=None),
 ) -> DiagnosisResponse:
     """Recall relevant solar repairs from Hindsight and synthesize guidance via Groq."""
+    _ensure_seeded()
     hindsight_key = payload.hindsight_api_key_override or x_hindsight_api_key
     groq_key = payload.groq_api_key_override or x_groq_api_key
 
