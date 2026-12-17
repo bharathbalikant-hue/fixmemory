@@ -28,16 +28,22 @@ LANDING_HTML = """<!DOCTYPE html>
       margin: 0;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       color: var(--text);
-      background: #F8FAFC;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(251, 146, 60, 0.14), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(14, 116, 144, 0.12), transparent 45%),
+        linear-gradient(180deg, rgba(248, 250, 252, 0.88) 0%, rgba(241, 245, 249, 0.95) 100%),
+        url('/assets/solar-hero-bg.jpg') center top / cover fixed no-repeat;
       line-height: 1.5;
     }
     .container { max-width: 1200px; margin: 0 auto; padding: 0 18px; }
     /* Navbar */
     .navbar {
       position: sticky; top: 0; z-index: 50;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(16px) saturate(160%);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.80);
+      box-shadow: 0 6px 20px rgba(10, 46, 92, 0.06);
     }
     .nav-inner {
       display: flex; align-items: center; justify-content: space-between;
@@ -49,19 +55,20 @@ LANDING_HTML = """<!DOCTYPE html>
       background: linear-gradient(135deg, var(--navy) 0%, var(--orange) 100%);
       color: #fff; font-weight: 800; font-size: 16px;
       display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28);
     }
     .brand-title {
       font-family: 'Barlow Condensed', sans-serif; font-size: 23px; font-weight: 800;
       color: var(--navy); letter-spacing: 0.02em; line-height: 1;
     }
-    .brand-sub { font-size: 11px; font-weight: 600; color: #64748B; }
+    .brand-sub { font-size: 11px; font-weight: 600; color: #475569; }
     .nav-links { display: flex; align-items: center; gap: 6px; }
     .nav-btn {
       border: none; background: transparent; color: var(--text); font-weight: 600;
       font-size: 14px; padding: 8px 13px; border-radius: 7px; cursor: pointer;
     }
-    .nav-btn:hover { background: var(--surface); color: var(--navy); }
-    .nav-btn.active { background: #FFF7ED; color: var(--orange); }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.7); color: var(--navy); }
+    .nav-btn.active { background: rgba(255, 247, 237, 0.9); color: var(--orange); }
     .btn-primary {
       background: var(--orange); color: #fff; border: none; font-weight: 700;
       font-size: 14px; padding: 10px 18px; border-radius: 7px; cursor: pointer;
@@ -69,25 +76,30 @@ LANDING_HTML = """<!DOCTYPE html>
     }
     .btn-primary:hover { background: var(--orange-hover); }
     .btn-secondary {
-      background: #fff; color: var(--navy); border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.78); color: var(--navy);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
       font-weight: 700; font-size: 14px; padding: 10px 18px; border-radius: 7px; cursor: pointer;
     }
-    .btn-secondary:hover { background: var(--surface); }
+    .btn-secondary:hover { background: #fff; }
     .hamburger {
-      display: none; background: var(--surface); border: 1px solid var(--border);
+      display: none; background: rgba(255, 255, 255, 0.8); border: 1px solid var(--border);
       border-radius: 7px; padding: 8px 12px; font-weight: 700; color: var(--navy); cursor: pointer;
     }
     /* Hero */
     .hero {
       position: relative; overflow: hidden;
-      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 62%, #114382 100%);
-      border-radius: 16px; padding: 38px 36px 52px 36px; margin-top: 18px; color: #fff;
-      box-shadow: 0 14px 30px rgba(10, 46, 92, 0.18);
+      background:
+        linear-gradient(125deg, rgba(7, 25, 52, 0.80) 0%, rgba(10, 46, 92, 0.62) 55%, rgba(180, 83, 9, 0.45) 100%),
+        url('/assets/solar-hero-bg.jpg') center / cover no-repeat;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 18px; padding: 40px 36px 54px 36px; margin-top: 18px; color: #fff;
+      box-shadow: 0 18px 42px rgba(7, 25, 52, 0.25);
     }
     .hero::after {
       content: ""; position: absolute; top: -40px; right: -55px; width: 250px; height: 140%;
-      background: linear-gradient(180deg, rgba(234,88,12,0.92), rgba(249,115,22,0.85));
-      transform: skewX(-16deg); opacity: 0.22; pointer-events: none;
+      background: linear-gradient(180deg, rgba(234,88,12,0.55), rgba(249,115,22,0.20));
+      transform: skewX(-16deg); opacity: 0.35; pointer-events: none;
     }
     .hero-grid {
       position: relative; z-index: 1; display: grid;
@@ -96,16 +108,20 @@ LANDING_HTML = """<!DOCTYPE html>
     .eyebrow {
       display: inline-flex; align-items: center; gap: 8px; font-size: 12px;
       font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-      color: #FDBA74; margin-bottom: 10px;
+      color: #FED7AA; background: rgba(15, 23, 42, 0.38);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 12px; border-radius: 999px; margin-bottom: 12px;
     }
-    .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--orange); display: inline-block; }
+    .dot { width: 8px; height: 8px; border-radius: 999px; background: #FB923C; display: inline-block; }
     .hero h1 {
       font-family: 'Barlow Condensed', sans-serif; font-size: 44px; font-weight: 800;
       line-height: 1.03; text-transform: uppercase; margin: 0 0 14px 0;
+      text-shadow: 0 2px 14px rgba(2, 12, 27, 0.38);
     }
-    .hero-lead { color: #CBD5E1; font-size: 14px; max-width: 560px; margin: 0 0 16px 0; }
+    .hero-lead { color: #F1F5F9; font-size: 14px; max-width: 560px; margin: 0 0 16px 0; }
     .checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 18px; margin-bottom: 20px; font-size: 14px; }
-    .check-item { display: flex; align-items: center; gap: 8px; font-weight: 500; color: #E2E8F0; }
+    .check-item { display: flex; align-items: center; gap: 8px; font-weight: 500; color: #F8FAFC; }
     .check-icon {
       width: 18px; height: 18px; border-radius: 999px; background: var(--orange);
       color: #fff; font-size: 11px; font-weight: 800; display: inline-flex;
@@ -113,38 +129,56 @@ LANDING_HTML = """<!DOCTYPE html>
     }
     .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
     .hero-card {
-      background: #fff; color: var(--text); border-radius: 12px; padding: 20px 22px;
-      border-top: 4px solid var(--orange); box-shadow: 0 10px 24px rgba(2,12,27,0.25);
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(20px) saturate(165%);
+      -webkit-backdrop-filter: blur(20px) saturate(165%);
+      color: #fff; border-radius: 16px; padding: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-top: 3px solid #FB923C;
+      box-shadow: 0 14px 32px rgba(2,12,27,0.35);
     }
+    .hero-card > div:nth-child(2) { color: #fff !important; }
     .mini-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
-    .mini-stat { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
-    .mini-val { font-size: 22px; font-weight: 800; color: var(--navy); line-height: 1.1; }
-    .mini-lbl { font-size: 11px; font-weight: 600; color: var(--muted); }
+    .mini-stat {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 10px; padding: 10px 12px;
+    }
+    .mini-val { font-size: 22px; font-weight: 800; color: #fff; line-height: 1.1; }
+    .mini-lbl { font-size: 11px; font-weight: 600; color: #E2E8F0; }
     /* Floating Quick Diagnosis Card */
     .quick-card {
-      position: relative; z-index: 5; background: #fff; border: 1px solid var(--border);
-      border-radius: 12px; padding: 18px 20px; margin: -26px 14px 16px 14px;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+      position: relative; z-index: 5;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 14px; padding: 18px 20px; margin: -26px 14px 16px 14px;
+      box-shadow: 0 12px 30px rgba(10, 46, 92, 0.10);
     }
     .quick-row {
       display: grid; grid-template-columns: 2.6fr 1.1fr 1.1fr auto; gap: 10px; margin-top: 10px;
     }
     input, select, textarea {
       width: 100%; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 7px;
-      font-family: inherit; font-size: 14px; background: #fff; color: var(--text);
+      font-family: inherit; font-size: 14px; background: rgba(255, 255, 255, 0.90); color: var(--text);
     }
     input:focus, select:focus, textarea:focus { outline: 2px solid rgba(234, 88, 12, 0.25); border-color: var(--orange); }
     .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .preset-chip {
-      background: var(--surface); border: 1px solid var(--border); color: var(--navy);
+      background: rgba(255, 255, 255, 0.72); border: 1px solid rgba(203, 213, 225, 0.9); color: var(--navy);
       border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .preset-chip:hover { border-color: var(--orange); color: var(--orange); }
     /* Brand strip */
     .brands {
       display: flex; flex-wrap: wrap; justify-content: space-around; align-items: center; gap: 12px 20px;
-      padding: 14px 18px; margin: 14px 0 22px 0; background: #fff; border: 1px solid var(--border);
-      border-radius: 10px; color: #334155; font-family: 'Barlow Condensed', sans-serif;
+      padding: 14px 18px; margin: 14px 0 22px 0;
+      background: rgba(255, 255, 255, 0.70);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.80);
+      box-shadow: 0 6px 20px rgba(10, 46, 92, 0.05);
+      border-radius: 12px; color: var(--navy); font-family: 'Barlow Condensed', sans-serif;
       font-weight: 700; font-size: 19px; letter-spacing: 0.08em;
     }
     /* Sections */
@@ -157,17 +191,27 @@ LANDING_HTML = """<!DOCTYPE html>
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .card {
-      background: #fff; border: 1px solid var(--border); border-radius: 12px;
-      padding: 20px; display: flex; flex-direction: column;
+      background: rgba(255, 255, 255, 0.76);
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow: 0 8px 24px rgba(10, 46, 92, 0.06);
+      border-radius: 14px; padding: 20px; display: flex; flex-direction: column;
     }
     .steps-band {
-      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 100%);
-      border-radius: 14px; padding: 28px; color: #fff; margin: 24px 0;
+      background:
+        linear-gradient(135deg, rgba(7, 25, 52, 0.86) 0%, rgba(10, 46, 92, 0.78) 100%),
+        url('/assets/solar-hero-bg.jpg') center bottom / cover no-repeat;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px; padding: 28px; color: #fff; margin: 24px 0;
+      box-shadow: 0 14px 32px rgba(7, 25, 52, 0.18);
     }
     .steps-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
     .step-card {
-      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 10px; padding: 16px;
+      background: rgba(255,255,255,0.11);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 12px; padding: 16px;
     }
     .step-num {
       width: 28px; height: 28px; border-radius: 999px; background: var(--orange); color: #fff;

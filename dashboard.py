@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import html
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -29,6 +31,15 @@ NAV_PAGES = ["Home", "Diagnose", "Log Repair", "Fleet Map", "Records"]
 
 def _run_async(coro):
     return asyncio.run(coro)
+
+
+@st.cache_data
+def _load_hero_bg_data_uri() -> str:
+    img_path = Path(__file__).resolve().parent / "assets" / "solar-hero-bg.jpg"
+    if not img_path.exists():
+        return ""
+    encoded = base64.b64encode(img_path.read_bytes()).decode("ascii")
+    return f"data:image/jpeg;base64,{encoded}"
 
 
 class BackendBridge:
@@ -184,25 +195,53 @@ active_techs = sorted({r.get("technician", "") for r in all_repairs if r.get("te
 
 
 # ---------------------------------------------------------------------------
-# Global Responsive CSS (Desktop + Mobile) for Landing Page & Navbar
+# Global Responsive Glassmorphism CSS + Solar Background Image
 # ---------------------------------------------------------------------------
-st.html(
+_hero_bg_uri = _load_hero_bg_data_uri()
+_hero_bg_layer = (
+    f"linear-gradient(125deg, rgba(7, 25, 52, 0.80) 0%, rgba(10, 46, 92, 0.62) 55%, rgba(180, 83, 9, 0.45) 100%), url('{_hero_bg_uri}')"
+    if _hero_bg_uri
+    else "linear-gradient(135deg, #072247 0%, #0A2E5C 62%, #114382 100%)"
+)
+_steps_bg_layer = (
+    f"linear-gradient(135deg, rgba(7, 25, 52, 0.86) 0%, rgba(10, 46, 92, 0.78) 100%), url('{_hero_bg_uri}')"
+    if _hero_bg_uri
+    else "linear-gradient(135deg, #072247 0%, #0A2E5C 100%)"
+)
+_page_bg_css = (
+    f"""
+      .stApp {{
+        background:
+          radial-gradient(circle at 12% 10%, rgba(251, 146, 60, 0.14), transparent 42%),
+          radial-gradient(circle at 88% 18%, rgba(14, 116, 144, 0.12), transparent 45%),
+          linear-gradient(180deg, rgba(248, 250, 252, 0.90) 0%, rgba(241, 245, 249, 0.96) 100%),
+          url('{_hero_bg_uri}') center top / cover fixed no-repeat;
+      }}
     """
+    if _hero_bg_uri
+    else ""
+)
+
+st.html(
+    f"""
     <style>
-      .st-key-top_navbar {
-        background: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-radius: 12px;
+      {_page_bg_css}
+      .st-key-top_navbar {{
+        background: rgba(255, 255, 255, 0.72);
+        backdrop-filter: blur(16px) saturate(160%);
+        -webkit-backdrop-filter: blur(16px) saturate(160%);
+        border: 1px solid rgba(255, 255, 255, 0.78);
+        border-radius: 14px;
         padding: 10px 16px;
-        box-shadow: 0 4px 14px rgba(10, 46, 92, 0.06);
-        margin-bottom: 10px;
-      }
-      .fm-nav-brand {
+        box-shadow: 0 8px 24px rgba(10, 46, 92, 0.08);
+        margin-bottom: 12px;
+      }}
+      .fm-nav-brand {{
         display: flex;
         align-items: center;
         gap: 10px;
-      }
-      .fm-nav-logo {
+      }}
+      .fm-nav-logo {{
         width: 34px;
         height: 34px;
         border-radius: 8px;
@@ -214,51 +253,55 @@ st.html(
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
-      }
-      .fm-nav-title {
+        box-shadow: 0 4px 10px rgba(234, 88, 12, 0.28);
+      }}
+      .fm-nav-title {{
         font-family: 'Barlow Condensed', 'Inter', sans-serif;
         font-size: 22px;
         font-weight: 800;
         color: #0A2E5C;
         line-height: 1;
         letter-spacing: 0.02em;
-      }
-      .fm-nav-sub {
+      }}
+      .fm-nav-sub {{
         font-size: 11px;
         font-weight: 600;
-        color: #64748B;
-      }
-      .fm-hero {
+        color: #475569;
+      }}
+      .fm-hero {{
         position: relative;
         overflow: hidden;
-        background: linear-gradient(135deg, #072247 0%, #0A2E5C 62%, #114382 100%);
-        border-radius: 14px;
-        padding: 36px 36px 40px 36px;
+        background: {_hero_bg_layer};
+        background-size: cover;
+        background-position: center;
+        border-radius: 18px;
+        padding: 38px 36px 42px 36px;
         color: #FFFFFF;
-        box-shadow: 0 12px 28px rgba(10, 46, 92, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        box-shadow: 0 18px 42px rgba(7, 25, 52, 0.26);
         margin-bottom: 12px;
-      }
-      .fm-hero::after {
+      }}
+      .fm-hero::after {{
         content: "";
         position: absolute;
         top: -40px;
         right: -55px;
         width: 240px;
         height: 140%;
-        background: linear-gradient(180deg, rgba(234, 88, 12, 0.92), rgba(249, 115, 22, 0.85));
+        background: linear-gradient(180deg, rgba(234, 88, 12, 0.55), rgba(249, 115, 22, 0.20));
         transform: skewX(-16deg);
-        opacity: 0.22;
+        opacity: 0.35;
         pointer-events: none;
-      }
-      .fm-hero-grid {
+      }}
+      .fm-hero-grid {{
         position: relative;
         z-index: 1;
         display: grid;
         grid-template-columns: 1.5fr 1fr;
         gap: 28px;
         align-items: center;
-      }
-      .fm-eyebrow {
+      }}
+      .fm-eyebrow {{
         display: inline-flex;
         align-items: center;
         gap: 8px;
@@ -266,17 +309,23 @@ st.html(
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: #FDBA74;
-        margin-bottom: 10px;
-      }
-      .fm-dot {
+        color: #FED7AA;
+        background: rgba(15, 23, 42, 0.36);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        padding: 5px 12px;
+        border-radius: 999px;
+        margin-bottom: 12px;
+      }}
+      .fm-dot {{
         width: 8px;
         height: 8px;
         border-radius: 999px;
-        background: #EA580C;
+        background: #FB923C;
         display: inline-block;
-      }
-      .fm-title {
+      }}
+      .fm-title {{
         font-family: 'Barlow Condensed', 'Inter', sans-serif;
         font-size: 40px;
         font-weight: 800;
@@ -285,28 +334,29 @@ st.html(
         text-transform: uppercase;
         margin: 0 0 14px 0;
         color: #FFFFFF;
-      }
-      .fm-lead {
+        text-shadow: 0 2px 14px rgba(2, 12, 27, 0.38);
+      }}
+      .fm-lead {{
         font-size: 14px;
-        color: #CBD5E1;
+        color: #F1F5F9;
         line-height: 1.55;
         margin: 0 0 16px 0;
         max-width: 560px;
-      }
-      .fm-checks {
+      }}
+      .fm-checks {{
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px 18px;
         font-size: 14px;
-        color: #E2E8F0;
-      }
-      .fm-check-item {
+        color: #F8FAFC;
+      }}
+      .fm-check-item {{
         display: flex;
         align-items: center;
         gap: 8px;
         font-weight: 500;
-      }
-      .fm-check-icon {
+      }}
+      .fm-check-icon {{
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -318,54 +368,57 @@ st.html(
         font-size: 11px;
         font-weight: 800;
         flex-shrink: 0;
-      }
-      .fm-hero-card {
-        background: rgba(255, 255, 255, 0.98);
-        color: #0F172A;
-        border-radius: 12px;
-        padding: 20px 22px;
-        border-top: 4px solid #EA580C;
-        box-shadow: 0 10px 24px rgba(2, 12, 27, 0.25);
-      }
-      .fm-hero-card-title {
+      }}
+      .fm-hero-card {{
+        background: rgba(15, 23, 42, 0.48);
+        backdrop-filter: blur(20px) saturate(165%);
+        -webkit-backdrop-filter: blur(20px) saturate(165%);
+        color: #FFFFFF;
+        border-radius: 16px;
+        padding: 22px;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        border-top: 3px solid #FB923C;
+        box-shadow: 0 14px 32px rgba(2, 12, 27, 0.35);
+      }}
+      .fm-hero-card-title {{
         font-size: 12px;
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: #EA580C;
+        color: #FDBA74;
         margin-bottom: 4px;
-      }
-      .fm-hero-card-main {
+      }}
+      .fm-hero-card-main {{
         font-family: 'Barlow Condensed', 'Inter', sans-serif;
         font-size: 24px;
         font-weight: 700;
-        color: #0A2E5C;
+        color: #FFFFFF;
         margin-bottom: 12px;
-      }
-      .fm-mini-stats {
+      }}
+      .fm-mini-stats {{
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: 10px;
-      }
-      .fm-mini-stat {
-        background: #F4F6FA;
-        border: 1px solid #E2E8F0;
-        border-radius: 8px;
+      }}
+      .fm-mini-stat {{
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.20);
+        border-radius: 10px;
         padding: 10px 12px;
-      }
-      .fm-mini-val {
-        font-size: 20px;
+      }}
+      .fm-mini-val {{
+        font-size: 21px;
         font-weight: 800;
-        color: #0A2E5C;
+        color: #FFFFFF;
         line-height: 1.1;
-      }
-      .fm-mini-lbl {
+      }}
+      .fm-mini-lbl {{
         font-size: 11px;
         font-weight: 600;
-        color: #475569;
+        color: #E2E8F0;
         margin-top: 2px;
-      }
-      .fm-brands {
+      }}
+      .fm-brands {{
         display: flex;
         flex-wrap: wrap;
         justify-content: space-around;
@@ -373,34 +426,43 @@ st.html(
         gap: 12px 20px;
         padding: 14px 18px;
         margin: 10px 0 16px 0;
-        background: #F8FAFC;
-        border: 1px solid #E2E8F0;
-        border-radius: 10px;
-        color: #334155;
+        background: rgba(255, 255, 255, 0.68);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.78);
+        box-shadow: 0 6px 20px rgba(10, 46, 92, 0.05);
+        border-radius: 12px;
+        color: #0A2E5C;
         font-family: 'Barlow Condensed', 'Inter', sans-serif;
         font-weight: 700;
         font-size: 18px;
         letter-spacing: 0.08em;
-      }
-      .fm-steps-band {
-        background: linear-gradient(135deg, #072247 0%, #0A2E5C 100%);
-        border-radius: 14px;
+      }}
+      .fm-steps-band {{
+        background: {_steps_bg_layer};
+        background-size: cover;
+        background-position: center bottom;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 16px;
         padding: 26px 28px;
         color: #FFFFFF;
         margin: 12px 0;
-      }
-      .fm-steps-grid {
+        box-shadow: 0 14px 32px rgba(7, 25, 52, 0.18);
+      }}
+      .fm-steps-grid {{
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 16px;
-      }
-      .fm-step-card {
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 10px;
+      }}
+      .fm-step-card {{
+        background: rgba(255, 255, 255, 0.11);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 12px;
         padding: 16px;
-      }
-      .fm-step-num {
+      }}
+      .fm-step-num {{
         width: 28px;
         height: 28px;
         border-radius: 999px;
@@ -412,30 +474,33 @@ st.html(
         align-items: center;
         justify-content: center;
         margin-bottom: 8px;
-      }
-      .fm-section-hdr {
+      }}
+      .fm-section-hdr {{
         text-align: center;
         margin: 18px 0 12px 0;
-      }
-      .fm-section-eyebrow {
+      }}
+      .fm-section-eyebrow {{
         font-size: 12px;
         font-weight: 700;
         letter-spacing: 0.08em;
         color: #EA580C;
         text-transform: uppercase;
-      }
-      .fm-section-title {
+      }}
+      .fm-section-title {{
         font-family: 'Barlow Condensed', 'Inter', sans-serif;
         font-size: 30px;
         font-weight: 800;
         color: #0A2E5C;
         text-transform: uppercase;
         margin: 4px 0 4px 0;
-      }
-      .fm-footer {
-        background: #072247;
+      }}
+      .fm-footer {{
+        background: rgba(7, 34, 71, 0.90);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.16);
         color: #CBD5E1;
-        border-radius: 12px;
+        border-radius: 14px;
         padding: 20px 24px;
         margin-top: 22px;
         display: flex;
@@ -444,28 +509,32 @@ st.html(
         align-items: center;
         gap: 12px;
         font-size: 13px;
-      }
-      .st-key-quick_diag_card {
-        box-shadow: 0 10px 26px rgba(15, 23, 42, 0.07);
-        border-radius: 12px;
-      }
+      }}
+      .st-key-quick_diag_card {{
+        background: rgba(255, 255, 255, 0.78);
+        backdrop-filter: blur(18px) saturate(160%);
+        -webkit-backdrop-filter: blur(18px) saturate(160%);
+        border: 1px solid rgba(255, 255, 255, 0.85);
+        box-shadow: 0 12px 30px rgba(10, 46, 92, 0.10);
+        border-radius: 14px;
+      }}
       /* Tablet responsiveness */
-      @media (max-width: 960px) {
-        .fm-hero-grid { grid-template-columns: 1fr; gap: 18px; }
-        .fm-steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .fm-title { font-size: 32px; }
-      }
+      @media (max-width: 960px) {{
+        .fm-hero-grid {{ grid-template-columns: 1fr; gap: 18px; }}
+        .fm-steps-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+        .fm-title {{ font-size: 32px; }}
+      }}
       /* Mobile responsiveness */
-      @media (max-width: 640px) {
-        .fm-hero { padding: 22px 18px 24px 18px; }
-        .fm-title { font-size: 27px; }
-        .fm-checks { grid-template-columns: 1fr; font-size: 13px; }
-        .fm-steps-grid { grid-template-columns: 1fr; }
-        .fm-steps-band { padding: 20px 16px; }
-        .fm-brands { font-size: 15px; padding: 12px; gap: 10px 16px; }
-        .fm-section-title { font-size: 24px; }
-        .fm-footer { flex-direction: column; align-items: flex-start; }
-      }
+      @media (max-width: 640px) {{
+        .fm-hero {{ padding: 22px 18px 24px 18px; }}
+        .fm-title {{ font-size: 27px; }}
+        .fm-checks {{ grid-template-columns: 1fr; font-size: 13px; }}
+        .fm-steps-grid {{ grid-template-columns: 1fr; }}
+        .fm-steps-band {{ padding: 20px 16px; }}
+        .fm-brands {{ font-size: 15px; padding: 12px; gap: 10px 16px; }}
+        .fm-section-title {{ font-size: 24px; }}
+        .fm-footer {{ flex-direction: column; align-items: flex-start; }}
+      }}
     </style>
     """
 )

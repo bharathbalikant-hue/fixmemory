@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse
 
 from app.ai_service import AIService
 from app.config import get_settings
@@ -63,6 +64,15 @@ async def web_home() -> HTMLResponse:
     """Serve the responsive FixMemory landing page & web application."""
     _ensure_seeded()
     return HTMLResponse(content=LANDING_HTML)
+
+
+@app.get("/assets/solar-hero-bg.jpg", include_in_schema=False)
+async def solar_hero_bg() -> FileResponse:
+    """Serve the solar sunset landing background image."""
+    img_path = Path(__file__).resolve().parent.parent / "assets" / "solar-hero-bg.jpg"
+    if not img_path.exists():
+        raise HTTPException(status_code=404, detail="Background asset not found")
+    return FileResponse(img_path, media_type="image/jpeg")
 
 
 @app.get("/health")
