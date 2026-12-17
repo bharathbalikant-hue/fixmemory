@@ -15,7 +15,7 @@ import streamlit as st
 
 from app.ai_service import AIService
 from app.config import get_settings
-from app.local_store import KNOWN_SITE_COORDS, LocalRepairStore
+from app.local_store import LocalRepairStore
 from app.memory_service import MemoryService
 from app.models import DiagnosisRequest, QuickLogRequest, RepairRecordCreate
 
@@ -60,10 +60,6 @@ class BackendBridge:
         except Exception:
             return False
 
-    def ensure_initial_data(self) -> None:
-        if not self.via_api and not self._store.file_path.exists():
-            self._store.seed_samples(only_if_empty=True)
-
     def list_repairs(
         self,
         site: str | None = None,
@@ -71,7 +67,6 @@ class BackendBridge:
         severity: str | None = None,
         search: str | None = None,
     ) -> list[dict[str, Any]]:
-        self.ensure_initial_data()
         if self.via_api:
             params = {k: v for k, v in {"site": site, "brand": brand, "severity": severity, "search": search}.items() if v}
             resp = httpx.get(f"{self.base_url}/api/repairs", params=params, timeout=10.0)
@@ -153,14 +148,6 @@ class BackendBridge:
 
         return _run_async(_run())
 
-    def seed_samples(self) -> dict[str, Any]:
-        if self.via_api:
-            resp = httpx.post(f"{self.base_url}/api/seed", timeout=10.0)
-            resp.raise_for_status()
-            return resp.json()
-        added = self._store.seed_samples(only_if_empty=False)
-        return {"added_count": len(added), "total_count": self._store.stats()["total"]}
-
     def delete_repair(self, repair_id: str) -> None:
         if self.via_api:
             resp = httpx.delete(f"{self.base_url}/api/repairs/{repair_id}", timeout=10.0)
@@ -175,7 +162,7 @@ class BackendBridge:
 if "nav_page" not in st.session_state:
     st.session_state["nav_page"] = "Home"
 if "diag_query" not in st.session_state:
-    st.session_state["diag_query"] = "What happened with Growatt Error 117 at Kondapur and how was it fixed?"
+    st.session_state["diag_query"] = ""
 
 
 def go_to(page: str) -> None:
@@ -192,6 +179,21 @@ all_repairs = backend.list_repairs()
 resolved_count = sum(1 for r in all_repairs if r.get("status") == "resolved")
 active_sites = sorted({r.get("site", "") for r in all_repairs if r.get("site")})
 active_techs = sorted({r.get("technician", "") for r in all_repairs if r.get("technician")})
+_live_sig = (len(all_repairs), all_repairs[0]["id"] if all_repairs else "")
+
+
+@st.fragment(run_every="5s")
+def _realtime_sync_watcher() -> None:
+    """Detect real-time updates from external API clients and refresh view when data changes."""
+    if st.session_state.get("nav_page") == "Log Repair":
+        return
+    latest = backend.list_repairs()
+    new_sig = (len(latest), latest[0]["id"] if latest else "")
+    if new_sig != _live_sig:
+        st.rerun()
+
+
+_realtime_sync_watcher()
 
 
 # ---------------------------------------------------------------------------
@@ -635,20 +637,24 @@ def render_quick_diagnosis_bar(*, show_presets: bool = True) -> None:
             run_diag_clicked = st.button("Diagnose", key="run_diag_btn", type="primary", icon=":material/search:", width="stretch")
 
         if show_presets:
-            presets = [
-                ("Growatt Error 117", "What caused Growatt Error 117 at Kondapur and what parts were replaced?"),
-                ("Grid overvoltage 032", "Sungrow inverter tripping with Error 032 grid over-voltage"),
-                ("Rain / ISO fault", "Inverter showing PV Isolation Fault after rain"),
-                ("Arc fault State 560", "Fronius State 560 DC arc fault warning troubleshooting"),
+            recent_presets = [
+                (
+                    f"{rec.get('site', 'Site')} · {rec.get('error_code') or rec.get('inverter_brand', 'Repair')}",
+                    f"How was {rec.get('error_code') or rec.get('equipment')} at {rec.get('site')} resolved?",
+                )
+                for rec in all_repairs[:4]
             ]
-            with st.container(horizontal=True, vertical_alignment="center"):
-                for label, preset_q in presets:
-                    st.button(
-                        label,
-                        key=f"preset_{label}",
-                        on_click=set_preset_and_diagnose_view,
-                        args=(preset_q,),
-                    )
+            if recent_presets:
+                with st.container(horizontal=True, vertical_alignment="center"):
+                    for idx, (label, preset_q) in enumerate(recent_presets):
+                        st.button(
+                            label,
+                            key=f"preset_{idx}_{label}",
+                            on_click=set_preset_and_diagnose_view,
+                            args=(preset_q,),
+                        )
+            else:
+                st.caption("No repairs logged yet — submit your first real repair to build live diagnostic memory.")
 
         if run_diag_clicked:
             if not query_text.strip():
@@ -673,7 +679,17 @@ def render_recent_cases_cards() -> None:
     )
     top_cases = all_repairs[:3]
     if not top_cases:
-        st.info("No repair cases recorded yet.")
+        with st.container(border=True):
+            st.markdown("**No field repairs logged yet**")
+            st.caption("Submit your first real repair report to populate live case cards and diagnostic history.")
+            st.button(
+                "Log first repair",
+                key="empty_cases_log_btn",
+                type="primary",
+                icon=":material/add_circle:",
+                on_click=go_to,
+                args=("Log Repair",),
+            )
         return
 
     avatar_colors = ["#B91C1C", "#16A34A", "#1D4ED8"]
@@ -735,7 +751,7 @@ def render_service_areas_and_map() -> None:
 
     df = pd.DataFrame(all_repairs)
     site_counts = df.groupby("site").size().to_dict()
-    ordered_sites = list(dict.fromkeys([*site_counts.keys(), *[s.title() for s in KNOWN_SITE_COORDS.keys()]]))
+    ordered_sites = list(site_counts.keys())
     mid = (len(ordered_sites) + 1) // 2
     col_a_sites = ordered_sites[:mid]
     col_b_sites = ordered_sites[mid:]
@@ -744,7 +760,7 @@ def render_service_areas_and_map() -> None:
         rows = []
         for s in items:
             cnt = site_counts.get(s, 0)
-            badge = f"{cnt} fix{'es' if cnt != 1 else ''}" if cnt else "Ready"
+            badge = f"{cnt} fix{'es' if cnt != 1 else ''}"
             rows.append(
                 f'<div style="display:flex; align-items:center; gap:8px; margin-bottom:9px; font-size:13px;">'
                 f'<span style="width:18px; height:18px; border-radius:999px; background:#EA580C; color:#fff; '
@@ -1048,7 +1064,7 @@ elif current_page == "Diagnose":
                         if mem.get("tags"):
                             st.caption("Tags: " + ", ".join(f"`{t}`" for t in mem["tags"]))
     else:
-        st.info("Select a fault preset above or enter your own query and click **Diagnose**.")
+        st.info("Enter a symptom, site, or error code above and click **Diagnose** to search real-time repair memory.")
 
     render_recent_cases_cards()
 
@@ -1070,15 +1086,12 @@ elif current_page == "Log Repair":
     if entry_mode == "Quick note (AI auto-extract)":
         with st.container(border=True):
             ql_col1, ql_col2 = st.columns(2)
-            ql_tech = ql_col1.text_input("Technician name", value="Ramesh K.", key="ql_tech")
-            ql_site = ql_col2.text_input("Site name (optional)", placeholder="e.g. Kukatpally", key="ql_site")
+            ql_tech = ql_col1.text_input("Technician name", value="", placeholder="Technician name", key="ql_tech")
+            ql_site = ql_col2.text_input("Site name (optional)", placeholder="Site name", key="ql_site")
             raw_notes = st.text_area(
                 "Field notes",
                 height=140,
-                placeholder=(
-                    "Example: Visited Kukatpally rooftop site. Growatt 5kW inverter showed Error 117 and stopped "
-                    "exporting. Found burnt DC isolator terminal, replaced 32A DC isolator switch and tested full load."
-                ),
+                placeholder="Paste real technician notes: site, inverter model/brand, error code, root cause, and parts replaced...",
             )
             if st.button("Save repair report", type="primary", icon=":material/save:"):
                 if len(raw_notes.strip()) < 5:
@@ -1101,18 +1114,18 @@ elif current_page == "Log Repair":
             power_kw = c3.number_input("Capacity (kW)", min_value=0.0, max_value=5000.0, value=5.0, step=0.5)
 
             c4, c5, c6 = st.columns(3)
-            equipment = c4.text_input("Equipment model *", placeholder="Growatt 5kW MIN 5000TL-X")
-            error_code = c5.text_input("Error / fault code", placeholder="Error 117")
-            technician = c6.text_input("Technician", value="Field Tech")
+            equipment = c4.text_input("Equipment model *", placeholder="Inverter model")
+            error_code = c5.text_input("Error / fault code", placeholder="Error code")
+            technician = c6.text_input("Technician", value="", placeholder="Technician name")
 
             c7, c8, c9 = st.columns(3)
             severity = c7.selectbox("Severity", ["low", "medium", "high", "critical"], index=2)
             repair_status = c8.selectbox("Status", ["resolved", "monitoring", "escalated"], index=0)
-            parts_raw = c9.text_input("Parts replaced (comma-separated)", placeholder="32A DC Isolator, Relay")
+            parts_raw = c9.text_input("Parts replaced (comma-separated)", placeholder="Parts replaced")
 
-            symptom = st.text_area("Observed symptom *", placeholder="Inverter tripped mid-afternoon with Error 117...")
-            root_cause = st.text_input("Root cause", placeholder="Overheated DC isolator terminal")
-            resolution = st.text_area("Resolution / fix applied *", placeholder="Replaced 32A DC isolator switch and verified load...")
+            symptom = st.text_area("Observed symptom *", placeholder="Describe observed fault symptom...")
+            root_cause = st.text_input("Root cause", placeholder="Identified root cause")
+            resolution = st.text_area("Resolution / fix applied *", placeholder="Describe repair steps and verification...")
             notes = st.text_input("Extra notes (optional)")
 
             submitted = st.form_submit_button("Save repair report", type="primary", icon=":material/save:")
@@ -1217,9 +1230,7 @@ else:
     search_filter = f_col1.text_input("Search repairs", placeholder="Search error code, site, brand, or spare part...")
     site_filter_list = ["All sites", *active_sites]
     selected_site = f_col2.selectbox("Filter by site", site_filter_list)
-    if f_col3.button("Load sample repairs", icon=":material/playlist_add:", width="stretch"):
-        res = backend.seed_samples()
-        st.success(f"Loaded {res['added_count']} sample repairs.")
+    if f_col3.button("Refresh live data", icon=":material/refresh:", width="stretch"):
         st.rerun()
 
     records = backend.list_repairs(

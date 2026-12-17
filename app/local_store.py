@@ -27,99 +27,6 @@ KNOWN_SITE_COORDS: dict[str, tuple[float, float]] = {
     "shamshabad": (17.2403, 78.4294),
 }
 
-SAMPLE_REPAIRS: list[dict] = [
-    {
-        "site": "Kondapur",
-        "equipment": "Growatt 5kW MIN 5000TL-X Inverter",
-        "inverter_brand": "Growatt",
-        "power_kw": 5.0,
-        "error_code": "Error 117",
-        "symptom": "Inverter tripped mid-afternoon with Error 117 and zero AC export despite healthy PV string voltage.",
-        "root_cause": "Overheated DC isolator switch terminal caused intermittent relay fault and bus imbalance.",
-        "resolution": "Isolated PV array, replaced charred 32A DC isolator switch and faulty relay module, re-torqued MC4 lugs, and verified full 4.6kW generation.",
-        "parts_replaced": ["32A DC Isolator Switch", "Internal Relay Module"],
-        "technician": "Ramesh K.",
-        "severity": "high",
-        "status": "resolved",
-        "latitude": 17.4622,
-        "longitude": 78.3568,
-        "tags": ["growatt", "error-117", "kondapur", "dc-isolator"],
-        "notes": "Thermal camera showed 78C hotspot at DC isolator before replacement.",
-    },
-    {
-        "site": "Gachibowli",
-        "equipment": "Sungrow 10kW SG10RT Three-Phase Inverter",
-        "inverter_brand": "Sungrow",
-        "power_kw": 10.0,
-        "error_code": "Error 032",
-        "symptom": "Frequent grid over-voltage trips between 11:30 AM and 2:00 PM during peak solar export.",
-        "root_cause": "Utility feeder voltage rose to 257V per phase; inverter upper grid trip threshold was still at default 253V.",
-        "resolution": "Measured phase-to-neutral voltages, inspected AC distribution DB loose neutral lug, tightened neutral busbar, and updated grid profile upper limit per utility norm.",
-        "parts_replaced": ["AC Neutral Busbar Lug"],
-        "technician": "Anita S.",
-        "severity": "medium",
-        "status": "resolved",
-        "latitude": 17.4401,
-        "longitude": 78.3489,
-        "tags": ["sungrow", "error-032", "gachibowli", "grid-overvoltage"],
-        "notes": "Monitor feeder voltage trend over next 7 days.",
-    },
-    {
-        "site": "Madhapur",
-        "equipment": "Luminous 3kW NXi Grid-Tie Inverter",
-        "inverter_brand": "Luminous",
-        "power_kw": 3.0,
-        "error_code": "ISO Fault",
-        "symptom": "Morning startup failed with PV Isolation Fault after heavy overnight rain.",
-        "root_cause": "Moisture ingress inside cracked roof junction MC4 connector lowering PV-to-earth insulation resistance below 50 kOhm.",
-        "resolution": "Tested strings individually with Megger (String 1: 0.04 MOhm), located water-logged MC4 connector under panel row 2, replaced MC4 pair with IP68 connectors and elevated cable tray.",
-        "parts_replaced": ["IP68 MC4 Connector Pair", "UV Cable Ties"],
-        "technician": "Vikram P.",
-        "severity": "high",
-        "status": "resolved",
-        "latitude": 17.4486,
-        "longitude": 78.3908,
-        "tags": ["luminous", "iso-fault", "madhapur", "moisture", "mc4"],
-        "notes": "Post-repair insulation resistance measured >180 MOhm.",
-    },
-    {
-        "site": "Jubilee Hills",
-        "equipment": "Fronius Primo 8.2kW Inverter",
-        "inverter_brand": "Fronius",
-        "power_kw": 8.2,
-        "error_code": "State 560",
-        "symptom": "DC arc-fault warning (State 560) triggered intermittently under windy conditions.",
-        "root_cause": "Loose home-run PV positive crimp at rooftop combiner box causing micro-arcing.",
-        "resolution": "Powered down DC/AC, inspected combiner fuses, re-crimped 6 sqmm solar cable with hydraulic crimper, replaced oxidized fuse holder, and cleared AFCI latch.",
-        "parts_replaced": ["1000V DC Fuse Holder", "6 sqmm Solar Lug"],
-        "technician": "Ramesh K.",
-        "severity": "critical",
-        "status": "resolved",
-        "latitude": 17.4326,
-        "longitude": 78.4071,
-        "tags": ["fronius", "state-560", "jubilee-hills", "arc-fault"],
-        "notes": "AFCI self-test passed 3 consecutive cycles.",
-    },
-    {
-        "site": "Banjara Hills",
-        "equipment": "GoodWe 6kW GW6000-DNS Inverter",
-        "inverter_brand": "GoodWe",
-        "power_kw": 6.0,
-        "error_code": "VAC Failure",
-        "symptom": "Inverter stuck in waiting mode with VAC Failure LED blinking red.",
-        "root_cause": "Blown 40A AC SPD cartridge and tripped MCB following evening lightning surge.",
-        "resolution": "Verified grid supply at main isolator, replaced AC Type-2 SPD module and 32A 2-pole MCB, verified earthing pit resistance (1.8 Ohm).",
-        "parts_replaced": ["AC Type-2 SPD Cartridge", "32A 2P AC MCB"],
-        "technician": "Suresh M.",
-        "severity": "high",
-        "status": "resolved",
-        "latitude": 17.4156,
-        "longitude": 78.4347,
-        "tags": ["goodwe", "vac-failure", "banjara-hills", "spd", "surge"],
-        "notes": "Recommended adding DC Type-2 SPD inspection on quarterly PM.",
-    },
-]
-
 
 def format_repair_summary(record: RepairRecordCreate) -> str:
     """Create a rich, searchable narrative string for Hindsight retain & display."""
@@ -362,28 +269,6 @@ class LocalRepairStore:
                 )
             )
         return results
-
-    def seed_samples(self, *, only_if_empty: bool = False) -> list[RepairRecordOut]:
-        """Populate realistic solar field team sample repairs."""
-        with self._lock:
-            existing = self._read_all_raw()
-            if only_if_empty and existing:
-                return []
-            existing_signatures = {
-                (item.get("site", "").lower(), item.get("error_code", "").lower(), item.get("symptom", "")[:40].lower())
-                for item in existing
-            }
-            added: list[RepairRecordOut] = []
-            for sample in SAMPLE_REPAIRS:
-                sig = (
-                    sample["site"].lower(),
-                    sample["error_code"].lower(),
-                    sample["symptom"][:40].lower(),
-                )
-                if sig in existing_signatures:
-                    continue
-                added.append(self.add_record(RepairRecordCreate(**sample)))
-            return added
 
     def stats(self) -> dict[str, int]:
         records = self.list_records()

@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-from contextlib import asynccontextmanager
+import asyncio
+import json
 from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 
 from app.ai_service import AIService
 from app.config import get_settings
@@ -29,25 +30,23 @@ from app.models import (
 store = LocalRepairStore()
 memory_service = MemoryService(store=store)
 ai_service = AIService()
+_subscribers: set[asyncio.Queue[str]] = set()
 
 
-@asynccontextmanager
-async def lifespan(_: FastAPI):
-    """Ensure sample data is available on first launch if no local store exists yet."""
-    _ensure_seeded()
-    yield
-
-
-def _ensure_seeded() -> None:
-    if not store.file_path.exists():
-        store.seed_samples(only_if_empty=True)
+def _broadcast_event(event_type: str, payload: dict[str, Any] | None = None) -> None:
+    """Push a real-time SSE event to all connected clients."""
+    message = json.dumps({"event": event_type, "data": payload or {}})
+    for queue in list(_subscribers):
+        try:
+            queue.put_nowait(message)
+        except asyncio.QueueFull:
+            pass
 
 
 app = FastAPI(
     title="FixMemory — Solar Field Team API",
-    description="Persistent AI repair memory (Hindsight) and field diagnostics (Groq) for solar technicians.",
+    description="Real-time AI repair memory (Hindsight) and field diagnostics (Groq) for solar technicians.",
     version="1.0.0",
-    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -62,7 +61,6 @@ app.add_middleware(
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
 async def web_home() -> HTMLResponse:
     """Serve the responsive FixMemory landing page & web application."""
-    _ensure_seeded()
     return HTMLResponse(content=LANDING_HTML)
 
 
@@ -78,7 +76,6 @@ async def solar_hero_bg() -> FileResponse:
 @app.get("/health")
 async def health() -> dict[str, Any]:
     """Liveness and store summary endpoint."""
-    _ensure_seeded()
     settings = get_settings()
     stats = store.stats()
     return {
@@ -122,7 +119,6 @@ async def list_repairs(
     search: str | None = Query(default=None),
 ) -> list[RepairRecordOut]:
     """List repair records from the local index with optional filters."""
-    _ensure_seeded()
     return store.list_records(site=site, brand=brand, severity=severity, search=search)
 
 
@@ -132,7 +128,9 @@ async def create_repair(
     x_hindsight_api_key: str | None = Header(default=None),
 ) -> RepairRecordOut:
     """Store a structured repair record in Hindsight and the local index."""
-    return await memory_service.retain_repair(payload, api_key_override=x_hindsight_api_key)
+    saved = await memory_service.retain_repair(payload, api_key_override=x_hindsight_api_key)
+    _broadcast_event("repair_created", {"id": saved.id, "site": saved.site})
+    return saved
 
 
 @app.post("/api/repairs/quick-log", response_model=QuickLogResponse)
@@ -154,6 +152,7 @@ async def quick_log_repair(
     saved: RepairRecordOut | None = None
     if payload.save_immediately:
         saved = await memory_service.retain_repair(parsed, api_key_override=hindsight_key)
+        _broadcast_event("repair_created", {"id": saved.id, "site": saved.site})
 
     return QuickLogResponse(
         parsed=parsed,
@@ -169,6 +168,7 @@ async def delete_repair(repair_id: str) -> dict[str, Any]:
     deleted = store.delete_record(repair_id)
     if not deleted:
         raise HTTPException(status_code=404, detail=f"Repair '{repair_id}' not found")
+    _broadcast_event("repair_deleted", {"id": repair_id})
     return {"deleted": True, "id": repair_id}
 
 
@@ -179,7 +179,6 @@ async def diagnose(
     x_groq_api_key: str | None = Header(default=None),
 ) -> DiagnosisResponse:
     """Recall relevant solar repairs from Hindsight and synthesize guidance via Groq."""
-    _ensure_seeded()
     hindsight_key = payload.hindsight_api_key_override or x_hindsight_api_key
     groq_key = payload.groq_api_key_override or x_groq_api_key
 
@@ -229,8 +228,22 @@ async def sync_to_hindsight(
     return await memory_service.sync_unsynced_to_hindsight(api_key_override=x_hindsight_api_key)
 
 
-@app.post("/api/seed")
-async def seed_sample_repairs() -> dict[str, Any]:
-    """Load sample solar field repair records into the local index."""
-    added = store.seed_samples(only_if_empty=False)
-    return {"added_count": len(added), "total_count": store.stats()["total"]}
+@app.get("/api/stream", include_in_schema=False)
+async def stream_updates() -> StreamingResponse:
+    """Real-time Server-Sent Events stream notifying clients on repair changes."""
+    queue: asyncio.Queue[str] = asyncio.Queue(maxsize=32)
+    _subscribers.add(queue)
+
+    async def event_generator():
+        try:
+            yield "event: connected\ndata: {}\n\n"
+            while True:
+                try:
+                    msg = await asyncio.wait_for(queue.get(), timeout=20.0)
+                    yield f"data: {msg}\n\n"
+                except asyncio.TimeoutError:
+                    yield ": keep-alive\n\n"
+        finally:
+            _subscribers.discard(queue)
+
+    return StreamingResponse(event_generator(), media_type="text/event-stream")

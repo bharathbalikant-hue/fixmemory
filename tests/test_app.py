@@ -39,8 +39,22 @@ class FixMemoryTests(unittest.TestCase):
         self.temp_dir.cleanup()
 
     def test_local_store_crud_and_search(self) -> None:
-        added = self.store.seed_samples(only_if_empty=True)
-        self.assertGreaterEqual(len(added), 5)
+        self.assertEqual(self.store.list_records(), [])
+
+        first_rec = self.store.add_record(
+            RepairRecordCreate(
+                site="Kondapur",
+                equipment="Growatt 5kW Inverter",
+                inverter_brand="Growatt",
+                power_kw=5.0,
+                error_code="Error 117",
+                symptom="Tripped on Error 117 with zero export",
+                resolution="Replaced burnt 32A DC isolator switch",
+                parts_replaced=["32A DC Isolator"],
+                technician="Field Tech",
+            )
+        )
+        self.assertEqual(len(self.store.list_records()), 1)
 
         matches = self.store.search_records("Growatt Error 117", site="Kondapur", error_code="Error 117")
         self.assertTrue(matches)
@@ -61,6 +75,7 @@ class FixMemoryTests(unittest.TestCase):
         self.assertEqual(new_rec.site, "Uppal")
         self.assertIsNotNone(new_rec.latitude)
         self.assertTrue(self.store.delete_record(new_rec.id))
+        self.assertTrue(self.store.delete_record(first_rec.id))
         self.assertFalse(self.store.delete_record("nonexistent-id"))
 
     def test_fastapi_endpoints_fallback_mode(self) -> None:
@@ -91,10 +106,11 @@ class FixMemoryTests(unittest.TestCase):
             health = self.client.get("/health")
             self.assertEqual(health.status_code, 200)
             self.assertEqual(health.json()["status"], "ok")
+            self.assertEqual(health.json()["total"], 0)
 
-            seed_res = self.client.post("/api/seed")
-            self.assertEqual(seed_res.status_code, 200)
-            self.assertGreaterEqual(seed_res.json()["total_count"], 5)
+            repairs_empty = self.client.get("/api/repairs")
+            self.assertEqual(repairs_empty.status_code, 200)
+            self.assertEqual(repairs_empty.json(), [])
 
             quick_res = self.client.post(
                 "/api/repairs/quick-log",

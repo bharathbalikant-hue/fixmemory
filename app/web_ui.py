@@ -286,7 +286,8 @@ LANDING_HTML = """<!DOCTYPE html>
         <button class="nav-btn" data-view="map" onclick="switchView('map')">Fleet Map</button>
         <button class="nav-btn" data-view="records" onclick="switchView('records')">Records</button>
       </nav>
-      <div style="display:flex; gap:8px; align-items:center;">
+      <div style="display:flex; gap:10px; align-items:center;">
+        <span id="livePulse" style="font-size:12px; font-weight:700; color:#16A34A; background:rgba(220,252,231,0.85); padding:4px 10px; border-radius:999px; border:1px solid rgba(22,163,74,0.25);">● Live</span>
         <button class="btn-primary nav-cta-desktop" onclick="switchView('log')">+ Report Fix</button>
         <button class="hamburger" onclick="toggleMobileMenu()">Menu ☰</button>
       </div>
@@ -336,17 +337,12 @@ LANDING_HTML = """<!DOCTYPE html>
           <span style="font-size:12px; color:var(--muted);">Search historical inverter faults, root causes, and spare parts</span>
         </div>
         <div class="quick-row">
-          <input id="homeQuery" type="text" value="What happened with Growatt Error 117 at Kondapur and how was it fixed?" placeholder="Describe inverter issue, brand, or error code..." />
-          <input id="homeSite" type="text" placeholder="Site (e.g. Kondapur)" />
-          <input id="homeErr" type="text" placeholder="Error (e.g. Error 117)" />
+          <input id="homeQuery" type="text" value="" placeholder="Describe inverter issue, brand, or error code..." />
+          <input id="homeSite" type="text" placeholder="Site name" />
+          <input id="homeErr" type="text" placeholder="Error code" />
           <button class="btn-primary" onclick="runDiagnosisFromHome()">Diagnose</button>
         </div>
-        <div class="presets">
-          <button class="preset-chip" onclick="usePreset('What caused Growatt Error 117 at Kondapur and what parts were replaced?')">Growatt Error 117</button>
-          <button class="preset-chip" onclick="usePreset('Sungrow inverter tripping with Error 032 grid over-voltage')">Grid overvoltage 032</button>
-          <button class="preset-chip" onclick="usePreset('Inverter showing PV Isolation Fault after rain')">Rain / ISO fault</button>
-          <button class="preset-chip" onclick="usePreset('Fronius State 560 DC arc fault warning troubleshooting')">Arc fault State 560</button>
-        </div>
+        <div id="homePresets" class="presets"></div>
       </div>
 
       <div class="brands">
@@ -412,17 +408,12 @@ LANDING_HTML = """<!DOCTYPE html>
         <h2 style="margin:0 0 6px 0; color:var(--navy);">AI Field Diagnosis &amp; Repair Recall</h2>
         <p style="margin:0 0 12px 0; color:var(--muted); font-size:14px;">Ask about any inverter error code, symptom, or site to retrieve past repairs and troubleshooting steps.</p>
         <div class="quick-row" style="margin-top:0;">
-          <input id="diagQuery" type="text" value="What happened with Growatt Error 117 at Kondapur and how was it fixed?" placeholder="Describe inverter issue..." />
+          <input id="diagQuery" type="text" value="" placeholder="Describe inverter issue, brand, or error code..." />
           <input id="diagSite" type="text" placeholder="Site (optional)" />
           <input id="diagErr" type="text" placeholder="Error code (optional)" />
           <button class="btn-primary" onclick="executeDiagnosis()">Diagnose</button>
         </div>
-        <div class="presets">
-          <button class="preset-chip" onclick="usePreset('What caused Growatt Error 117 at Kondapur and what parts were replaced?')">Growatt Error 117</button>
-          <button class="preset-chip" onclick="usePreset('Sungrow inverter tripping with Error 032 grid over-voltage')">Grid overvoltage 032</button>
-          <button class="preset-chip" onclick="usePreset('Inverter showing PV Isolation Fault after rain')">Rain / ISO fault</button>
-          <button class="preset-chip" onclick="usePreset('Fronius State 560 DC arc fault warning troubleshooting')">Arc fault State 560</button>
-        </div>
+        <div id="diagPresets" class="presets"></div>
       </div>
       <div id="diagResultArea"></div>
     </section>
@@ -434,9 +425,9 @@ LANDING_HTML = """<!DOCTYPE html>
           <h3 style="margin:0 0 6px 0; color:var(--navy);">Quick Note (AI Auto-Extract)</h3>
           <p style="color:var(--muted); font-size:13px; margin-top:0;">Paste rough technician notes; FixMemory structures and saves them automatically.</p>
           <div style="display:grid; gap:10px;">
-            <input id="qlTech" type="text" value="Ramesh K." placeholder="Technician name" />
-            <input id="qlSite" type="text" placeholder="Site hint (optional, e.g. Kukatpally)" />
-            <textarea id="qlNotes" rows="5" placeholder="Example: Visited Kukatpally rooftop site. Growatt 5kW inverter showed Error 117 and stopped exporting. Replaced burnt 32A DC isolator switch."></textarea>
+            <input id="qlTech" type="text" value="" placeholder="Technician name" />
+            <input id="qlSite" type="text" placeholder="Site name (optional)" />
+            <textarea id="qlNotes" rows="5" placeholder="Paste technician notes, inverter brand, error code, root cause, and parts replaced..."></textarea>
             <button class="btn-primary" onclick="submitQuickLog()">Save Repair Report</button>
             <div id="qlFeedback" style="font-size:13px;"></div>
           </div>
@@ -446,14 +437,14 @@ LANDING_HTML = """<!DOCTYPE html>
           <div style="display:grid; gap:10px;">
             <div class="grid-2">
               <input id="fSite" type="text" placeholder="Site *" />
-              <input id="fBrand" type="text" value="Growatt" placeholder="Inverter Brand" />
+              <input id="fBrand" type="text" value="" placeholder="Inverter Brand *" />
             </div>
             <div class="grid-2">
               <input id="fEquip" type="text" placeholder="Equipment Model *" />
-              <input id="fErr" type="text" placeholder="Error Code (e.g. Error 117)" />
+              <input id="fErr" type="text" placeholder="Error Code" />
             </div>
             <div class="grid-2">
-              <input id="fTech" type="text" value="Field Tech" placeholder="Technician" />
+              <input id="fTech" type="text" value="" placeholder="Technician Name" />
               <select id="fSev">
                 <option value="low">Severity: Low</option>
                 <option value="medium" selected>Severity: Medium</option>
@@ -488,7 +479,7 @@ LANDING_HTML = """<!DOCTYPE html>
           <h2 style="margin:0; color:var(--navy);">Field Repair Records</h2>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <input id="recSearch" type="text" placeholder="Search error code, site, or brand..." oninput="renderRecordsTable()" style="width:240px;" />
-            <button class="btn-secondary" onclick="seedSamples()">Load Sample Repairs</button>
+            <button class="btn-secondary" onclick="loadRepairs()">Refresh</button>
           </div>
         </div>
         <div class="table-wrap">
@@ -511,7 +502,9 @@ LANDING_HTML = """<!DOCTYPE html>
   <script>
     let allRepairs = [];
     let homeMap = null;
+    let homeLayer = null;
     let tabMap = null;
+    let tabLayer = null;
 
     function escapeHtml(str) {
       return String(str ?? "").replace(/[&<>"']/g, s => ({
@@ -564,14 +557,38 @@ LANDING_HTML = """<!DOCTYPE html>
         `${allRepairs.length} Repairs Logged · ${sites.length} Active Sites · ${techs.length} Technicians`;
 
       renderRecentCases();
+      renderDynamicPresets();
       renderServiceAreas();
       renderHomeMap();
       renderRecordsTable();
       renderBrandBreakdown();
+      if (document.getElementById("view-map").classList.contains("active")) renderTabMap();
+    }
+
+    function renderDynamicPresets() {
+      const chips = allRepairs.slice(0, 4).map(r => {
+        const label = escapeHtml(`${r.site} · ${r.error_code || r.inverter_brand}`);
+        const q = `How was ${r.error_code || r.equipment} at ${r.site} resolved?`;
+        return `<button class="preset-chip" onclick='usePreset(${JSON.stringify(q)})'>${label}</button>`;
+      }).join("");
+      const emptyHint = `<span style="font-size:12px; color:#64748B;">No repairs logged yet — log a field repair to build real-time diagnostic memory.</span>`;
+      const html = chips || emptyHint;
+      document.getElementById("homePresets").innerHTML = html;
+      document.getElementById("diagPresets").innerHTML = html;
     }
 
     function renderRecentCases() {
       const grid = document.getElementById("recentCasesGrid");
+      if (!allRepairs.length) {
+        grid.innerHTML = `
+          <div class="card" style="grid-column:1 / -1; text-align:center;">
+            <h3 style="margin:0 0 6px 0; color:var(--navy);">No field repairs logged yet</h3>
+            <p style="color:var(--muted); font-size:14px; margin:0 0 12px 0;">Submit your first real repair report to start building live team diagnostics.</p>
+            <div><button class="btn-primary" onclick="switchView('log')">Log First Repair</button></div>
+          </div>
+        `;
+        return;
+      }
       const colors = ["#B91C1C", "#16A34A", "#1D4ED8"];
       grid.innerHTML = allRepairs.slice(0, 3).map((rec, i) => {
         const initial = escapeHtml((rec.technician || "F")[0].toUpperCase());
@@ -595,6 +612,10 @@ LANDING_HTML = """<!DOCTYPE html>
       const counts = {};
       allRepairs.forEach(r => { counts[r.site] = (counts[r.site] || 0) + 1; });
       const sites = Object.keys(counts);
+      if (!sites.length) {
+        document.getElementById("serviceSitesList").innerHTML = `<div style="color:#64748B; font-size:13px;">Sites appear automatically as repairs are logged.</div>`;
+        return;
+      }
       document.getElementById("serviceSitesList").innerHTML = sites.map(s => `
         <div class="site-item">
           <span class="site-dot">•</span>
@@ -609,11 +630,13 @@ LANDING_HTML = """<!DOCTYPE html>
       if (!homeMap) {
         homeMap = L.map("fleet-map").setView([17.44, 78.39], 11);
         L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(homeMap);
+        homeLayer = L.layerGroup().addTo(homeMap);
       }
+      homeLayer.clearLayers();
       allRepairs.filter(r => r.latitude && r.longitude).forEach(r => {
         L.circleMarker([r.latitude, r.longitude], { radius: 8, color: "#EA580C", fillColor: "#EA580C", fillOpacity: 0.85 })
           .bindPopup(`<strong>${escapeHtml(r.site)}</strong><br/>${escapeHtml(r.equipment)}<br/>${escapeHtml(r.error_code)}`)
-          .addTo(homeMap);
+          .addTo(homeLayer);
       });
     }
 
@@ -623,11 +646,13 @@ LANDING_HTML = """<!DOCTYPE html>
         if (!tabMap) {
           tabMap = L.map("fleet-map-tab").setView([17.44, 78.39], 11);
           L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(tabMap);
+          tabLayer = L.layerGroup().addTo(tabMap);
         }
+        tabLayer.clearLayers();
         allRepairs.filter(r => r.latitude && r.longitude).forEach(r => {
           L.circleMarker([r.latitude, r.longitude], { radius: 9, color: "#0A2E5C", fillColor: "#EA580C", fillOpacity: 0.9 })
             .bindPopup(`<strong>${escapeHtml(r.site)}</strong><br/>${escapeHtml(r.equipment)}<br/>${escapeHtml(r.error_code)}`)
-            .addTo(tabMap);
+            .addTo(tabLayer);
         });
         tabMap.invalidateSize();
       }, 120);
@@ -747,12 +772,24 @@ LANDING_HTML = """<!DOCTYPE html>
       await loadRepairs();
     }
 
-    async function seedSamples() {
-      await fetch("/api/seed", { method: "POST" });
-      await loadRepairs();
+    function connectRealtimeStream() {
+      loadRepairs();
+      if (typeof EventSource !== "undefined") {
+        const es = new EventSource("/api/stream");
+        es.onmessage = () => { loadRepairs(); };
+        es.onerror = () => {
+          const badge = document.getElementById("livePulse");
+          if (badge) badge.textContent = "● Syncing";
+        };
+        es.onopen = () => {
+          const badge = document.getElementById("livePulse");
+          if (badge) badge.textContent = "● Live";
+        };
+      }
+      setInterval(loadRepairs, 10000);
     }
 
-    loadRepairs();
+    connectRealtimeStream();
   </script>
 </body>
 </html>
