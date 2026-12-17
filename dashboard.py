@@ -440,43 +440,151 @@ st.html(
         font-size: 18px;
         letter-spacing: 0.08em;
       }}
-      .fm-steps-band {{
+      .fm-chat-band {{
         background: {_steps_bg_layer};
         background-size: cover;
         background-position: center bottom;
-        border: 1px solid rgba(255, 255, 255, 0.22);
-        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        border-radius: 18px;
         padding: 26px 28px;
         color: #FFFFFF;
-        margin: 12px 0;
-        box-shadow: 0 14px 32px rgba(7, 25, 52, 0.18);
+        margin: 14px 0;
+        box-shadow: 0 16px 36px rgba(7, 25, 52, 0.20);
       }}
-      .fm-steps-grid {{
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 16px;
-      }}
-      .fm-step-card {{
-        background: rgba(255, 255, 255, 0.11);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
+      .fm-chat-shell {{
+        background: rgba(15, 23, 42, 0.54);
+        backdrop-filter: blur(18px) saturate(160%);
+        -webkit-backdrop-filter: blur(18px) saturate(160%);
         border: 1px solid rgba(255, 255, 255, 0.22);
-        border-radius: 12px;
-        padding: 16px;
+        border-radius: 14px;
+        padding: 16px 18px;
+        margin-top: 14px;
       }}
-      .fm-step-num {{
-        width: 28px;
-        height: 28px;
-        border-radius: 999px;
-        background: #EA580C;
-        color: #FFFFFF;
-        font-weight: 800;
+      .fm-chat-topbar {{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
         font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        color: #E2E8F0;
+      }}
+      .fm-chat-stream {{
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }}
+      .fm-chat-row {{
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        opacity: 0;
+        animation: fmChatReveal 12s infinite;
+      }}
+      .fm-chat-row.tech {{
+        justify-content: flex-end;
+      }}
+      .fm-chat-row.ai {{
+        justify-content: flex-start;
+      }}
+      .fm-chat-row.m1 {{ animation-delay: 0s; }}
+      .fm-chat-row.m2 {{ animation-delay: 0s; }}
+      .fm-chat-row.m3 {{ animation-delay: 0s; }}
+      .fm-chat-row.m4 {{ animation-delay: 0s; }}
+      .fm-chat-avatar {{
+        width: 30px;
+        height: 30px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        margin-bottom: 8px;
+        flex-shrink: 0;
       }}
+      .fm-chat-avatar.ai {{
+        background: linear-gradient(135deg, #EA580C, #FB923C);
+        color: #FFFFFF;
+      }}
+      .fm-chat-avatar.tech {{
+        background: rgba(255, 255, 255, 0.22);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        color: #FFFFFF;
+      }}
+      .fm-chat-bubble {{
+        max-width: 78%;
+        border-radius: 14px;
+        padding: 10px 14px;
+        font-size: 13px;
+        line-height: 1.45;
+      }}
+      .fm-chat-row.tech .fm-chat-bubble {{
+        background: linear-gradient(135deg, rgba(234, 88, 12, 0.92), rgba(249, 115, 22, 0.88));
+        color: #FFFFFF;
+        border-bottom-right-radius: 4px;
+        box-shadow: 0 6px 18px rgba(234, 88, 12, 0.25);
+      }}
+      .fm-chat-row.ai .fm-chat-bubble {{
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        color: #F8FAFC;
+        border-bottom-left-radius: 4px;
+      }}
+      .fm-chat-tag {{
+        display: block;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #FED7AA;
+        margin-bottom: 3px;
+      }}
+      .fm-typing {{
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 4px;
+      }}
+      .fm-typing span {{
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: #FDBA74;
+        animation: fmTypingDot 1.2s infinite ease-in-out;
+      }}
+      .fm-typing span:nth-child(2) {{ animation-delay: 0.2s; }}
+      .fm-typing span:nth-child(3) {{ animation-delay: 0.4s; }}
+      @keyframes fmTypingDot {{
+        0%, 80%, 100% {{ transform: translateY(0); opacity: 0.45; }}
+        40% {{ transform: translateY(-4px); opacity: 1; }}
+      }}
+      @keyframes fmChatStep1 {{
+        0%, 4% {{ opacity: 0; transform: translateY(10px); }}
+        10%, 92% {{ opacity: 1; transform: translateY(0); }}
+        97%, 100% {{ opacity: 0; transform: translateY(-4px); }}
+      }}
+      @keyframes fmChatStep2 {{
+        0%, 18% {{ opacity: 0; transform: translateY(10px); }}
+        26%, 92% {{ opacity: 1; transform: translateY(0); }}
+        97%, 100% {{ opacity: 0; transform: translateY(-4px); }}
+      }}
+      @keyframes fmChatStep3 {{
+        0%, 40% {{ opacity: 0; transform: translateY(10px); }}
+        48%, 92% {{ opacity: 1; transform: translateY(0); }}
+        97%, 100% {{ opacity: 0; transform: translateY(-4px); }}
+      }}
+      @keyframes fmChatStep4 {{
+        0%, 62% {{ opacity: 0; transform: translateY(10px); }}
+        70%, 92% {{ opacity: 1; transform: translateY(0); }}
+        97%, 100% {{ opacity: 0; transform: translateY(-4px); }}
+      }}
+      .fm-chat-row.m1 {{ animation: fmChatStep1 11s infinite; }}
+      .fm-chat-row.m2 {{ animation: fmChatStep2 11s infinite; }}
+      .fm-chat-row.m3 {{ animation: fmChatStep3 11s infinite; }}
+      .fm-chat-row.m4 {{ animation: fmChatStep4 11s infinite; }}
       .fm-section-hdr {{
         text-align: center;
         margin: 18px 0 12px 0;
@@ -523,7 +631,6 @@ st.html(
       /* Tablet responsiveness */
       @media (max-width: 960px) {{
         .fm-hero-grid {{ grid-template-columns: 1fr; gap: 18px; }}
-        .fm-steps-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
         .fm-title {{ font-size: 32px; }}
       }}
       /* Mobile responsiveness */
@@ -531,8 +638,8 @@ st.html(
         .fm-hero {{ padding: 22px 18px 24px 18px; }}
         .fm-title {{ font-size: 27px; }}
         .fm-checks {{ grid-template-columns: 1fr; font-size: 13px; }}
-        .fm-steps-grid {{ grid-template-columns: 1fr; }}
-        .fm-steps-band {{ padding: 20px 16px; }}
+        .fm-chat-band {{ padding: 18px 14px; }}
+        .fm-chat-bubble {{ max-width: 88%; font-size: 12px; }}
         .fm-brands {{ font-size: 15px; padding: 12px; gap: 10px 16px; }}
         .fm-section-title {{ font-size: 24px; }}
         .fm-footer {{ flex-direction: column; align-items: flex-start; }}
@@ -861,7 +968,6 @@ if current_page == "Home":
         <div class="fm-hero">
           <div class="fm-hero-grid">
             <div>
-              <div class="fm-eyebrow"><span class="fm-dot"></span> HYDERABAD SOLAR FIELD OPERATIONS</div>
               <h1 class="fm-title">Solar field team's most trusted AI repair memory &amp; diagnostics</h1>
               <p class="fm-lead">
                 Instant fault troubleshooting backed by every past inverter repair, spare part replacement,
@@ -990,36 +1096,50 @@ if current_page == "Home":
                     args=(target_pg,),
                 )
 
-    # 4-Step Workflow Band
+    # Animated Chat Workflow Band
     st.html(
         """
-        <div class="fm-steps-band">
+        <div class="fm-chat-band">
           <div style="font-size:12px; font-weight:700; letter-spacing:0.08em; color:#FDBA74; text-transform:uppercase; margin-bottom:4px;">
-            HOW FIXMEMORY WORKS
+            LIVE AI WORKFLOW
           </div>
-          <div style="font-family:'Barlow Condensed','Inter',sans-serif; font-size:28px; font-weight:700; margin-bottom:16px;">
-            FROM SITE FAULT TO PERMANENT TEAM KNOWLEDGE
+          <div style="font-family:'Barlow Condensed','Inter',sans-serif; font-size:28px; font-weight:700;">
+            INTERACTIVE FIELD DIAGNOSTICS &amp; MEMORY LOOP
           </div>
-          <div class="fm-steps-grid">
-            <div class="fm-step-card">
-              <div class="fm-step-num">01</div>
-              <div style="font-weight:700; font-size:15px; margin-bottom:4px;">Describe the fault</div>
-              <div style="font-size:13px; color:#CBD5E1; line-height:1.45;">Enter an inverter error code, site name, or observed symptom in plain English.</div>
+          <div class="fm-chat-shell">
+            <div class="fm-chat-topbar">
+              <span>⚡ FIXMEMORY FIELD ASSISTANT</span>
+              <span class="fm-typing" aria-label="Live thinking"><span></span><span></span><span></span></span>
             </div>
-            <div class="fm-step-card">
-              <div class="fm-step-num">02</div>
-              <div style="font-weight:700; font-size:15px; margin-bottom:4px;">Search past fixes</div>
-              <div style="font-size:13px; color:#CBD5E1; line-height:1.45;">Historical repair memory surfaces matching cases from similar equipment and sites.</div>
-            </div>
-            <div class="fm-step-card">
-              <div class="fm-step-num">03</div>
-              <div style="font-weight:700; font-size:15px; margin-bottom:4px;">Follow field plan</div>
-              <div style="font-size:13px; color:#CBD5E1; line-height:1.45;">Review probable root causes, safety precautions, test steps, and required spare parts.</div>
-            </div>
-            <div class="fm-step-card">
-              <div class="fm-step-num">04</div>
-              <div style="font-weight:700; font-size:15px; margin-bottom:4px;">Save the repair</div>
-              <div style="font-size:13px; color:#CBD5E1; line-height:1.45;">Record every completed fix once so the entire field team resolves it faster next time.</div>
+            <div class="fm-chat-stream">
+              <div class="fm-chat-row tech m1">
+                <div class="fm-chat-bubble">
+                  <span class="fm-chat-tag">01 · Technician Input</span>
+                  Inverter tripped mid-shift with zero AC export — checking past team repairs for this fault.
+                </div>
+                <div class="fm-chat-avatar tech">FT</div>
+              </div>
+              <div class="fm-chat-row ai m2">
+                <div class="fm-chat-avatar ai">AI</div>
+                <div class="fm-chat-bubble">
+                  <span class="fm-chat-tag">02 · Real-Time Memory Recall</span>
+                  Found matching site repair history: inspect DC isolator terminals, relay continuity, and string voltage.
+                </div>
+              </div>
+              <div class="fm-chat-row ai m3">
+                <div class="fm-chat-avatar ai">AI</div>
+                <div class="fm-chat-bubble">
+                  <span class="fm-chat-tag">03 · Actionable Checklist</span>
+                  Isolate PV + AC breakers first, test thermal hotspot, replace damaged module, and verify export load.
+                </div>
+              </div>
+              <div class="fm-chat-row tech m4">
+                <div class="fm-chat-bubble">
+                  <span class="fm-chat-tag">04 · Resolution Retained</span>
+                  Fault resolved &amp; verified — logged fix into live team memory for instant recall next time.
+                </div>
+                <div class="fm-chat-avatar tech">FT</div>
+              </div>
             </div>
           </div>
         </div>

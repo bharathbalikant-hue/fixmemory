@@ -198,25 +198,84 @@ LANDING_HTML = """<!DOCTYPE html>
       box-shadow: 0 8px 24px rgba(10, 46, 92, 0.06);
       border-radius: 14px; padding: 20px; display: flex; flex-direction: column;
     }
-    .steps-band {
+    .chat-band {
       background:
         linear-gradient(135deg, rgba(7, 25, 52, 0.86) 0%, rgba(10, 46, 92, 0.78) 100%),
         url('/assets/solar-hero-bg.jpg') center bottom / cover no-repeat;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 18px; padding: 28px; color: #fff; margin: 24px 0;
+      box-shadow: 0 16px 36px rgba(7, 25, 52, 0.20);
+    }
+    .chat-shell {
+      background: rgba(15, 23, 42, 0.54);
+      backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%);
       border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 16px; padding: 28px; color: #fff; margin: 24px 0;
-      box-shadow: 0 14px 32px rgba(7, 25, 52, 0.18);
+      border-radius: 14px; padding: 16px 18px; margin-top: 14px;
     }
-    .steps-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
-    .step-card {
-      background: rgba(255,255,255,0.11);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255,255,255,0.22);
-      border-radius: 12px; padding: 16px;
+    .chat-topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 10px; margin-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12px; font-weight: 700; letter-spacing: 0.05em; color: #E2E8F0;
     }
-    .step-num {
-      width: 28px; height: 28px; border-radius: 999px; background: var(--orange); color: #fff;
-      font-weight: 800; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 8px;
+    .chat-stream { display: flex; flex-direction: column; gap: 12px; }
+    .chat-row { display: flex; align-items: flex-end; gap: 10px; opacity: 0; }
+    .chat-row.tech { justify-content: flex-end; }
+    .chat-row.ai { justify-content: flex-start; }
+    .chat-avatar {
+      width: 30px; height: 30px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
+    .chat-avatar.ai { background: linear-gradient(135deg, #EA580C, #FB923C); color: #fff; }
+    .chat-avatar.tech { background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.35); color: #fff; }
+    .chat-bubble { max-width: 78%; border-radius: 14px; padding: 10px 14px; font-size: 13px; line-height: 1.45; }
+    .chat-row.tech .chat-bubble {
+      background: linear-gradient(135deg, rgba(234,88,12,0.92), rgba(249,115,22,0.88));
+      color: #fff; border-bottom-right-radius: 4px; box-shadow: 0 6px 18px rgba(234,88,12,0.25);
+    }
+    .chat-row.ai .chat-bubble {
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.24);
+      color: #F8FAFC; border-bottom-left-radius: 4px;
+    }
+    .chat-tag {
+      display: block; font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: #FED7AA; margin-bottom: 3px;
+    }
+    .typing { display: inline-flex; align-items: center; gap: 5px; padding: 2px 4px; }
+    .typing span {
+      width: 6px; height: 6px; border-radius: 999px; background: #FDBA74;
+      animation: typingDot 1.2s infinite ease-in-out;
+    }
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingDot {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+    @keyframes chatStep1 {
+      0%, 4% { opacity: 0; transform: translateY(10px); }
+      10%, 92% { opacity: 1; transform: translateY(0); }
+      97%, 100% { opacity: 0; transform: translateY(-4px); }
+    }
+    @keyframes chatStep2 {
+      0%, 18% { opacity: 0; transform: translateY(10px); }
+      26%, 92% { opacity: 1; transform: translateY(0); }
+      97%, 100% { opacity: 0; transform: translateY(-4px); }
+    }
+    @keyframes chatStep3 {
+      0%, 40% { opacity: 0; transform: translateY(10px); }
+      48%, 92% { opacity: 1; transform: translateY(0); }
+      97%, 100% { opacity: 0; transform: translateY(-4px); }
+    }
+    @keyframes chatStep4 {
+      0%, 62% { opacity: 0; transform: translateY(10px); }
+      70%, 92% { opacity: 1; transform: translateY(0); }
+      97%, 100% { opacity: 0; transform: translateY(-4px); }
+    }
+    .chat-row.m1 { animation: chatStep1 11s infinite; }
+    .chat-row.m2 { animation: chatStep2 11s infinite; }
+    .chat-row.m3 { animation: chatStep3 11s infinite; }
+    .chat-row.m4 { animation: chatStep4 11s infinite; }
     .avatar {
       width: 44px; height: 44px; border-radius: 999px; color: #fff; font-weight: 800;
       font-size: 18px; display: inline-flex; align-items: center; justify-content: center; margin: 0 auto 8px auto;
@@ -250,7 +309,6 @@ LANDING_HTML = """<!DOCTYPE html>
     }
     @media (max-width: 960px) {
       .hero-grid, .grid-3, .grid-2 { grid-template-columns: 1fr; }
-      .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .quick-row { grid-template-columns: 1fr 1fr; }
       .hero h1 { font-size: 34px; }
     }
@@ -264,7 +322,9 @@ LANDING_HTML = """<!DOCTYPE html>
       .hamburger { display: inline-block; }
       .hero { padding: 24px 18px 40px 18px; }
       .hero h1 { font-size: 28px; }
-      .checks, .steps-grid, .quick-row, .site-cols { grid-template-columns: 1fr; }
+      .checks, .quick-row, .site-cols { grid-template-columns: 1fr; }
+      .chat-band { padding: 18px 14px; }
+      .chat-bubble { max-width: 88%; font-size: 12px; }
       .quick-card { margin: -18px 4px 14px 4px; }
     }
   </style>
@@ -300,7 +360,6 @@ LANDING_HTML = """<!DOCTYPE html>
       <div class="hero">
         <div class="hero-grid">
           <div>
-            <div class="eyebrow"><span class="dot"></span> HYDERABAD SOLAR FIELD OPERATIONS</div>
             <h1>Solar field team's most trusted AI repair memory &amp; diagnostics</h1>
             <p class="hero-lead">
               Instant inverter fault troubleshooting backed by every past repair, spare part replacement,
@@ -371,14 +430,44 @@ LANDING_HTML = """<!DOCTYPE html>
         </div>
       </div>
 
-      <div class="steps-band">
-        <div style="font-size:12px; font-weight:700; letter-spacing:0.08em; color:#FDBA74; text-transform:uppercase;">HOW FIXMEMORY WORKS</div>
-        <div style="font-family:'Barlow Condensed',sans-serif; font-size:28px; font-weight:700;">FROM SITE FAULT TO PERMANENT TEAM KNOWLEDGE</div>
-        <div class="steps-grid">
-          <div class="step-card"><div class="step-num">01</div><div style="font-weight:700; margin-bottom:4px;">Describe the fault</div><div style="font-size:13px; color:#CBD5E1;">Enter an error code, site name, or observed symptom in plain English.</div></div>
-          <div class="step-card"><div class="step-num">02</div><div style="font-weight:700; margin-bottom:4px;">Search past fixes</div><div style="font-size:13px; color:#CBD5E1;">Historical repair memory surfaces matching cases from similar equipment.</div></div>
-          <div class="step-card"><div class="step-num">03</div><div style="font-weight:700; margin-bottom:4px;">Follow field plan</div><div style="font-size:13px; color:#CBD5E1;">Review probable root causes, safety precautions, test steps, and spare parts.</div></div>
-          <div class="step-card"><div class="step-num">04</div><div style="font-weight:700; margin-bottom:4px;">Save the repair</div><div style="font-size:13px; color:#CBD5E1;">Record every completed fix once so the team resolves it faster next time.</div></div>
+      <div class="chat-band">
+        <div style="font-size:12px; font-weight:700; letter-spacing:0.08em; color:#FDBA74; text-transform:uppercase;">LIVE AI WORKFLOW</div>
+        <div style="font-family:'Barlow Condensed',sans-serif; font-size:28px; font-weight:700;">INTERACTIVE FIELD DIAGNOSTICS &amp; MEMORY LOOP</div>
+        <div class="chat-shell">
+          <div class="chat-topbar">
+            <span>⚡ FIXMEMORY FIELD ASSISTANT</span>
+            <span class="typing" aria-label="Live thinking"><span></span><span></span><span></span></span>
+          </div>
+          <div class="chat-stream">
+            <div class="chat-row tech m1">
+              <div class="chat-bubble">
+                <span class="chat-tag">01 · Technician Input</span>
+                Inverter tripped mid-shift with zero AC export — checking past team repairs for this fault.
+              </div>
+              <div class="chat-avatar tech">FT</div>
+            </div>
+            <div class="chat-row ai m2">
+              <div class="chat-avatar ai">AI</div>
+              <div class="chat-bubble">
+                <span class="chat-tag">02 · Real-Time Memory Recall</span>
+                Found matching site repair history: inspect DC isolator terminals, relay continuity, and string voltage.
+              </div>
+            </div>
+            <div class="chat-row ai m3">
+              <div class="chat-avatar ai">AI</div>
+              <div class="chat-bubble">
+                <span class="chat-tag">03 · Actionable Checklist</span>
+                Isolate PV + AC breakers first, test thermal hotspot, replace damaged module, and verify export load.
+              </div>
+            </div>
+            <div class="chat-row tech m4">
+              <div class="chat-bubble">
+                <span class="chat-tag">04 · Resolution Retained</span>
+                Fault resolved &amp; verified — logged fix into live team memory for instant recall next time.
+              </div>
+              <div class="chat-avatar tech">FT</div>
+            </div>
+          </div>
         </div>
       </div>
 
